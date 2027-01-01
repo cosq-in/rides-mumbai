@@ -43,6 +43,19 @@ Behind nginx, pass WebSocket upgrades (`proxy_http_version 1.1`, `Upgrade` and `
 
 **Live setup:** Vercel serves the page at https://rides-mumbai.vercel.app (`vercel.json` publishes only `public`), and a free Render server in Singapore (https://rides-mumbai.onrender.com) runs multiplayer. Both update on a push to `main`. Vercel previews play solo. To add another address for the page, put it in `public/config.js` and in `ALLOWED_ORIGINS` on Render. The free server sleeps after 15 minutes without players and **loses accounts and leaderboards** whenever it sleeps or restarts; a paid instance with a disk and `DATA_DIR` keeps them.
 
+## On a home NAS (Ubuntu, Docker)
+Needs Docker with the Compose plugin, about 100 MB of memory, and a domain on Cloudflare.
+1. `git clone https://github.com/cosq-in/rides-mumbai && cd rides-mumbai`
+2. `docker compose up -d --build`, then `curl http://127.0.0.1:3000/health` should answer `"ok":true`.
+3. In the Cloudflare dashboard create a tunnel, choose Docker, and copy its token. Add a public hostname such as `play.cosq.in` with the service `http://game:3000`.
+4. Save the token in a file named `.env` next to `compose.yaml`, as `TUNNEL_TOKEN=...`, and run `chmod 600 .env`. Git ignores this file. Keep the token private.
+5. `docker compose --profile tunnel up -d`. The game is now at `https://play.cosq.in`; no router ports are opened.
+6. To move the Vercel page over from Render, put `wss://play.cosq.in` in `public/config.js`.
+
+- Update: `git pull && docker compose --profile tunnel up -d --build`. Messages: `docker compose logs -f game`.
+- Back up accounts and scores: `docker compose cp game:/data/leaderboard.json ./leaderboard-backup.json`. `docker compose down` keeps them; `docker compose down -v` **deletes them**.
+- Do not add the NAS admin page to this tunnel.
+
 ## Accounts and saved progress
 - Everyone starts as a guest, remembered by a random key in their browser. Guests unused for 90 days are removed.
 - An account is a username and password. No email, phone or real name is asked for. A recovery code, shown once, resets a lost password.

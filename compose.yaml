@@ -1,0 +1,33 @@
+name: rides-mumbai
+services:
+  game:
+    build: .
+    restart: unless-stopped
+    environment:
+      TRUST_PROXY: "1" # visitors arrive through the tunnel, so read their real address from it
+      ALLOWED_ORIGINS: https://rides-mumbai.vercel.app
+    ports:
+      - "127.0.0.1:3000:3000" # for checking on the NAS itself; players come in through the tunnel
+    volumes:
+      - scores:/data # accounts and leaderboards; the game can reach nothing else on the NAS
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  tunnel: # started only with: docker compose --profile tunnel up -d
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      game: { condition: service_healthy }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+volumes:
+  scores:
