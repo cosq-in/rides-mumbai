@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rides Mumbai</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1fa9d6">
+<meta name="description" content="Race across Mumbai delivering food for a parody app. Multiplayer, in your browser.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rides Mumbai">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud" hidden>
+  <canvas id="mini" width="260" height="260" aria-label="Map. Tap to enlarge"></canvas>
+  <div id="zone"></div>
+  <div id="task"><div id="t1"></div><div id="t2"></div><div id="tbar"><i></i></div></div>
+  <div id="side"><div id="clock"></div><div id="teams"></div><div id="me"></div></div>
+  <div id="flash" hidden></div>
+  <div id="feed"></div>
+  <div id="todo"></div>
+  <div id="big"></div>
+  <div id="offers"></div>
+  <div id="dash"><div id="speed"><b>0</b><span>km/h</span></div><div id="gear">N</div><div id="chai"><i></i><span>Chai boost</span></div></div>
+  <div id="btns"><button data-a="more" class="more" aria-expanded="false">Menu</button><button data-a="shout" class="quick">Shout</button><button data-a="home" title="Leave (Esc)">Exit</button><button data-a="cam" title="Camera (C)">Camera</button><button data-a="shout" title="Shout (T)">Shout</button><button data-a="mute" title="Sound (N)">Sound</button><button data-a="prof" title="Profile and company (P)">Profile</button><button data-a="shop" title="Shop (G)">Shop</button><button data-a="ctl" class="ph">Controls</button><button data-a="full" class="ph" id="fullb">Full screen</button></div>
+  <div id="shouts" hidden></div>
+  <div id="touch" hidden>
+    <div class="l"><button data-k="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8z"/></svg></button><button data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8z"/></svg></button><span class="knob" aria-hidden="true"></span></div>
+    <div class="r"><button data-k="hand" class="s">Drift</button><button data-k="boost" class="s chai">Chai</button><button data-k="down" class="brk">Brake</button><button data-k="up" class="gas">Go</button></div>
+  </div>
+</div>
+<div id="map" hidden><canvas></canvas><button data-a="map">Close map</button></div>
+<main id="home">
+  <div class="card start">
+    <h1><span>Rides</span>Mumbai</h1>
+    <p>Four delivery apps. One city. No patience.</p>
+    <label for="name">Rider name</label>
+    <input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="What the customer shouts">
+    <div class="lab">Your ride</div>
+    <div id="rides" role="radiogroup" aria-label="Your ride"></div>
+    <button id="go" class="primary">Start a live shift</button>
+    <button id="runb" class="second">Today’s timed run</button>
+    <div class="two"><button id="lb" class="third">Leaderboards</button><button id="shopb" class="third">Shop</button><button id="prof" class="third">My profile</button></div>
+    <button id="ctlb" class="third ph">Phone controls</button>
+    <p id="net" role="status">Loading the city…</p>
+  </div>
+  <section id="world" class="card" aria-label="All-Mumbai leaderboard"><h2>All-Mumbai leaderboard</h2><p id="wlive">Counting riders…</p><div class="tabs"></div><div class="rows"></div></section>
+</main>
+<div id="panel" hidden role="dialog" aria-modal="true"><div class="card"></div></div>
+<script>
+// Phones and tablets, also those with a pen or in "desktop site" mode. And a plain message instead of a blank page if 3D cannot start.
+window.TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900;
+window.cannot = function () { if (window.__game) return; var n = document.getElementById('net'); n.className = 'err'; n.textContent = 'The game could not start in this browser. Update it, or open this page in Chrome or Safari.'; document.getElementById('go').disabled = document.getElementById('runb').disabled = true; };
+addEventListener('error', function (e) { if (!e.target || e.target === window || e.target.tagName === 'SCRIPT') cannot(); }, true); addEventListener('unhandledrejection', cannot);
+</script>
+<script nomodule>cannot()</script>
+<script src="config.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

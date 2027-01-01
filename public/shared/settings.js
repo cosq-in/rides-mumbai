@@ -1,0 +1,6 @@
+// Quick switches. Change a value, restart the server, done.
+export const ATTACKS = true;      // false removes tricks/attacks completely: shop tab, buttons, traps and bots using them
+export const FINE = 150;          // rupees for being caught jumping a red light
+export const CATCH_CHANCE = 0.25; // chance that the traffic police catch you each time
+export const EVENTS = true;       // cricket match, baraat and monsoon flood
+export const WEIRD_ORDERS = true; // cakes, soup, goats, balloons and sleeping uncles
