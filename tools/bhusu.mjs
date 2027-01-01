@@ -1,0 +1,14 @@
+// Lets simulated riders wake Bhusu and run for it: node tools/bhusu.mjs
+import assert from 'node:assert'; import * as M from '../public/shared/map.js'; import { makeBrain, TUNE } from '../public/shared/bhusu.js';
+const DT = 1 / 60;
+function meet(seed, style) { // 'still' never moves, 'ride' delivers, 'boost' also drinks chai when he is close, 'roam' has no order
+  const r = M.rng(seed), c = makeBrain(), w = M.cows[r() * M.cows.length | 0], far = M.doors.filter(d => { const q = Math.hypot(d.x - w.x, d.z - w.z); return q > 300 && q < 800; }), b = far[r() * far.length | 0]; for (let i = 1; i <= TUNE.cows; i++) { assert(c.mode === 'off', 'sleeps until the tenth cow'); assert(c.cow(w) === i); } assert(c.mode === 'fall' && c.cow(w) === 0);
+  let p = M.findPath(w.x + 3, w.z, b.x, b.z), s = 4, v = 0, stun = 0, chai = 1, order = style === 'roam' ? null : {}, end = '', worst = 9, hits = 0, t = 0, began = 0, h; const me = { vx: 0, vz: 0 }, o = {}; M.along(p, s, o); me.x = o.x; me.z = o.z;
+  for (; t < 200; t += DT) { const boost = style !== 'still' && style !== 'ride' && c.mode === 'chase' && c.d < 16 && chai > 0; if (boost) chai -= DT * .3; stun = Math.max(0, stun - DT); M.along(p, s + 8, o); const bend = Math.abs(Math.atan2(Math.sin(o.h - (h ?? o.h)), Math.cos(o.h - (h ?? o.h)))), top = stun || style === 'still' ? 0 : 29 * (1 - Math.min(.5, bend * .6)) + (boost ? 12 : 0);
+    v += Math.max(-40 * DT, Math.min(20 * DT, top - v)); s += v * DT; M.along(p, s, o); me.vx = (o.x - me.x) / DT; me.vz = (o.z - me.z) / DT; me.x = o.x; me.z = o.z; h = o.h; if (s >= p.len - 2) { if (order) order = null; else { const q = M.doors[r() * M.doors.length | 0]; p = M.findPath(me.x, me.z, q.x, q.z); s = 0; } }
+    const ev = c.tick(DT, t, me, order, 33); if (ev === 'chase') began = t; if (/delivered|escaped|tired/.test(ev)) end = ev; if (ev === 'gone') break; assert(Number.isFinite(c.x + c.z + c.h + c.v)); if (c.mode === 'chase') worst = Math.min(worst, M.wall(c.x, c.z)); if (c.touch(me, 1) && c.hit(t)) { hits++; stun = 1.2; v = 0; } }
+  assert(c.mode === 'off' && c.n === 0, 'goes back to being a cow'); return { end, hits, worst, began, t };
+}
+const N = 60; for (const style of ['still', 'ride', 'boost', 'roam']) { const q = Array.from({ length: N }, (_, i) => meet(i + 1, style)), e = {}; for (const r of q) e[r.end || 'none'] = (e[r.end || 'none'] || 0) + 1;
+  console.log(`${style.padEnd(5)} bumps each ${(q.reduce((n, r) => n + r.hits, 0) / N).toFixed(2)}, untouched ${q.filter(r => !r.hits).length}/${N}, longest ${Math.max(...q.map(r => r.t)).toFixed(0)}s, ends ${JSON.stringify(e)}`); assert(q.every(r => r.end && r.hits <= TUNE.bumps && r.worst > -1.5), 'every chase ends, at most three bumps, never inside a wall'); if (style === 'still') assert(q.every(r => r.hits === TUNE.bumps), 'a rider who stops is bumped three times'); }
+console.log('Bhusu behaves');

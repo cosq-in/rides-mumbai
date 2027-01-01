@@ -4,4 +4,5 @@ export const FINE = 150;          // rupees for being caught jumping a red light
 export const CATCH_CHANCE = 0.25; // chance that the traffic police catch you each time
 export const EVENTS = true;       // cricket match, baraat and monsoon flood
 export const WEIRD_ORDERS = true; // cakes, soup, goats, balloons and sleeping uncles
+export const BHUSU = true;        // the tenth cow you bump into becomes Bhusu and runs after you
 export const CRETA = true;        // the Creta in Worli that chases riders who have a Worli delivery
