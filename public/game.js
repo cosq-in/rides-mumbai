@@ -136,7 +136,7 @@ async function findServer() { // a free host puts the server to sleep when nobod
   let l = await connect(); if (l || window.SOLO_ONLY || !window.GAME_SERVER) return l;
   let skip = false; const n = $('#net'), b = document.createElement('button'), end = local() + 75; n.textContent = 'Waking the game server. This can take a minute. '; b.type = 'button'; b.textContent = 'Play solo now'; n.append(b);
   const skipped = new Promise(res => { b.onclick = () => { skip = true; res(null); }; });
-  while (!l && !skip && local() < end) { const c = connect(); l = await Promise.race([c, skipped]); if (skip) { c.then(x => x?.close()); S.online = false; return null; } if (!l) await Promise.race([new Promise(res => setTimeout(res, 1500)), skipped]); }
+  while (!l && !skip && local() < end) { const c = connect(); l = await Promise.race([c, skipped]); if (skip) { S.online = false; c.then(x => { if (x) { x.close(); S.online = false; } }); return null; } if (!l) await Promise.race([new Promise(res => setTimeout(res, 1500)), skipped]); }
   return l;
 }
 async function join(want) {
