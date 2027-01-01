@@ -41,7 +41,7 @@ Run one copy of the server only. Players on separate copies would not see each o
 
 Behind nginx, pass WebSocket upgrades (`proxy_http_version 1.1`, `Upgrade` and `Connection` headers).
 
-**On Vercel:** `vercel.json` publishes only the `public` folder. On a `vercel.app` address the game runs solo with bots, with no shared leaderboard or accounts. For multiplayer there, run the server elsewhere, set `GAME_SERVER` in `public/config.js`, and add the Vercel address to `ALLOWED_ORIGINS` on the server.
+**Live setup:** Vercel serves the page at https://rides-mumbai.vercel.app (`vercel.json` publishes only `public`), and a free Render server in Singapore (https://rides-mumbai.onrender.com) runs multiplayer. Both update on a push to `main`. Vercel previews play solo. To add another address for the page, put it in `public/config.js` and in `ALLOWED_ORIGINS` on Render. The free server sleeps after 15 minutes without players and **loses accounts and leaderboards** whenever it sleeps or restarts; a paid instance with a disk and `DATA_DIR` keeps them.
 
 ## Accounts and saved progress
 - Everyone starts as a guest, remembered by a random key in their browser. Guests unused for 90 days are removed.
