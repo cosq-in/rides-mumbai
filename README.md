@@ -95,6 +95,7 @@ The start menu shows riders, missions, companies and open lobbies across the who
 ## Where to change things
 - Shop items, prices, daily missions and weird orders: `public/shared/shop.js`. Trick prices and strength: `public/shared/attacks.js` (`REACH` is how far you can throw, `WAIT` the seconds between throws)
 - Goat, hawaldar, cricket, baraat and flood visuals: `public/fun.js`
+- The Creta of Worli: `TUNE` at the top of `public/shared/creta.js` (speed, turning, how long he chases), looks and lines in `public/creta.js`. `CRETA = false` in `public/shared/settings.js` removes him. Each rider has their own Creta; others do not see it
 - Company names, slogans, colours, shift length, bots: `public/shared/room.js`
 - Kitchens, foods, addresses, traffic, rain: `public/shared/map.js`
 - Vehicle handling: `RIDES` at the top of `public/game.js`
@@ -105,6 +106,6 @@ The start menu shows riders, missions, companies and open lobbies across the who
 - Traffic density and speeds: the `lane(...)` lines in `public/shared/map.js` (third number is speed, fourth is spacing, lower is busier). Speed breakers and potholes are just above, and move to new random places every day.
 - Roads and railway: node list in `tools/trace.py` (it merges overlapping roads into single junctions), then rerun it on the metro map picture
 
-Checks: `node tools/check.mjs` and `node tools/rules.mjs`.
+Checks: `node tools/check.mjs`, `node tools/rules.mjs` and `node tools/creta.mjs`.
 
 Three.js (MIT) and the Baloo 2 font (OFL) are included with their licences.
